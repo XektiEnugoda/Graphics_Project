@@ -42,39 +42,71 @@
   const canvas = document.getElementById("canvas");
   const ctx = canvas.getContext("2d");
 
+ function createObject(baseObject, dx, dy, dz) {
+
+    let newVertices = [];
+
+    for(let v of baseObject.vertices) {
+
+        newVertices.push({
+            x: v.x + dx,
+            y: v.y + dy,
+            z: v.z + dz
+        });
+
+    }
+
+    return {
+        color: baseObject.color,
+        vertices: newVertices,
+        edges: baseObject.edges
+    };
+} 
+  let groundSegment = 
+	  {
+    color: "green",
+
+    vertices: [
+        {x:-5, y:-2, z:5},    // 0
+        {x: 5, y:-2, z:5},    // 1
+
+        {x:-5, y:-2, z:20},   // 2
+        {x: 5, y:-2, z:20}    // 3
+    ],
+
+    edges: [
+        [0,2], // left side
+        [1,3], // right side
+        [0,1], // near
+        [2,3]  // far
+    ]
+};
+  let Mountain = {
+    color: "purple",
+
+    vertices: [
+        {x:-5, y:-2, z:20}, // 0 left base
+        {x:-3, y: 3, z:20}, // 1 peak
+        {x:-1, y:-2, z:20}, // 2 right base
+
+        {x:-2, y:-2, z:20}, // 3 second left base
+        {x: 1, y: 4, z:20}, // 4 second peak
+        {x: 4, y:-2, z:20}  // 5 second right base
+    ],
+
+    edges: [
+        [0,1],
+        [1,2],
+        [2,0],
+
+        [3,4],
+        [4,5],
+        [5,3]
+    ]
+};
   let view = [
 	  {
-
-
-		  vertices: [
-    {x: 1, y: 1, z: 1},   // A, idx 0
-    { x: -1,  y: 1,  z: 10},   // B, idx 1
-    { x:  2,  y: -1, z: 10},   // C, idx 2
-    { x: -2,  y: -1, z:  10},  // D, idx 3
-    { x:  1,  y: .5,  z: -10},  // E, idx 4
-    { x: -1,  y: .5,  z: -10},  // F, idx 5
-    { x:  1,  y: -1, z:  -5}, // G, idx 6
-    { x: -1,  y: -1, z: -5}   // H, idx 7
-	  ],
-
-  // an array of the indics for the two vertices in each edge
-  edges : [
-    //[0, 1], //AB
-    [0, 2], //AC
-    //[0, 4], //AE
-    [2, 3], //CD
-    [1, 3], //BD
-    [2, 6], //CG
-    //[4, 5], //EF
-    //[4, 6], //EG
-    //[1, 5], //BF
-    [6, 7], //GH
-    //[5, 7], //FH
-     [3, 7], //DH.
-  ],
-	  },
-
-	{
+		color: "yellow",
 		vertices : [ //PlayerPlaceholder
 	  {x: 1, y: 1, z: -.5}, //0
 	  {x: 1, y: -1,z: -.5},//1
@@ -102,31 +134,27 @@
    ],
 
 	},
-	  {
+	  
 
 
-
-		  vertices: [
-    {x: 1, y: 1, z: 1},   // A, idx 0
-    { x: -1,  y: 1,  z: 10},   // B, idx 1
-    { x:  2,  y: -1, z: 10},   // C, idx 2
-    { x: -2,  y: -1, z:  10},  // D, idx 3
-    { x:  1,  y: .5,  z: -10},  // E, idx 4
-    { x: -.1,  y: .35,  z: -10},  // F, idx 5
-    { x:  1,  y: -1, z:  -5}, // G, idx 6
-    { x: -1,  y: -1, z: -5}   // H, idx 7
-	  ],
-
-  // an array of the indics for the two vertices in each edge
-  edges : [
-	  [1, 5],
-   
-
-  ],
-	  },
 	  
 ];
+  // ground copies
+  let ground1 = createObject(groundSegment,0,0,0);
+  let ground2 = createObject(groundSegment,0,0,15);
+  let ground3 = createObject(groundSegment,0,0,30);
+ 
+  view.push(ground1);
+  view.push(ground2);
+  view.push(ground3);
 
+	let Mountain2 = createObject(Mountain, 0, 0, 30);
+  	view.push(Mountain2);
+	let obstacleCopy = createObject(view[0], 0, 0, 20);
+
+	obstacleCopy.color = "blue";
+
+	view.push(obstacleCopy);
   //an array of objects
   //    to access the first 'x' coordinate you could type vertices[0].x
 	    let camera = {x: 0, y: 0, z: -5};
@@ -197,7 +225,7 @@ projectedVertices.push({
   if (projectedVertices[e1].behind || projectedVertices[e2].behind) {
                 continue;
             }
-      drawLine(u1, v1, u2, v2);
+      drawLine(u1, v1, u2, v2, currentObject.color);
     }
 }
 
@@ -206,9 +234,9 @@ projectedVertices.push({
 
 
   //This uses a built in 'drawLine' function, provided by the javascript canvas
-  function drawLine(x1, y1, x2, y2){
+  function drawLine(x1, y1, x2, y2, color){
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "white";
+    ctx.strokeStyle = color;
 
     //this is how you draw a line on the canvas 
     ctx.beginPath();
@@ -220,6 +248,50 @@ projectedVertices.push({
 
   //this is how we detect events- 
 
+ function update()
+{
+    // move ground
+    for(let obj of [ground1, ground2, ground3])
+    {
+        for(let v of obj.vertices)
+        {
+            v.z -= 0.15;
+        }
+
+        if(obj.vertices[0].z < -5)
+        {
+            for(let v of obj.vertices)
+            {
+                v.z += 45;
+            }
+        }
+    }
+
+    // move obstacle EVERY FRAME
+    for(let v of obstacleCopy.vertices)
+    {
+        v.z -= 0.15;
+    }
+
+    if(obstacleCopy.vertices[0].z < -5)
+    {
+        for(let v of obstacleCopy.vertices)
+        {
+            v.z += 40;
+        }
+    }
+	if(obstacleCopy.vertices[0] < 1)	   
+	   {
+		obstacleCopy.vertices[0] = { x: 0, y: 0, z : 30};
+
+	   	
+	   }
+
+    draw();
+	    camera.x = Math.max(-5, Math.min(5, camera.x));
+} 
+ 
+  let jumping = false;
   // do nothing for now....
     document.addEventListener("keydown", (event) => {
 
@@ -249,45 +321,70 @@ projectedVertices.push({
                camera.x -= .1;
           draw();
                break;
-         case "KeyW":
+        case "KeyW":
           //****TO DO: Change camera z position move forward
                console.log("W pressed");
-               camera.z += .1;
+	       camera.z += .1;
                draw();
+
+	       break;
 		
-               break;
+	case "KeyS":
+	       console.log("S pressed");
+	       camera.z -= .1;
+	       draw();
+
+	       break;
+	case "KeyM":
+		for(let v of view[1].vertices)
+			{
+			       v.z += .2;
+		       }
+	       
+	       draw();
+	       break;
+	case "KeyB":
+	       for (let d of view[1].vertices)
+	       {
+		       d.z -= .2;
+		}
+	       draw();
+	       break;
         case "KeyR":
           //****TO DO: reset camera
           console.log("Reset");
                camera = { x: 0, y: 0, z: -10 };
                draw();
                break;
-        case "KeyS":
-          //****TO DO: Change camera z position move backward
-               console.log("S pressed");
-               camera.z -= .1;
-               draw();
-               break;
-           case "KeyR":
-               //****TO DO: reset camera
-               console.log("Reset");
-               camera = { x: 0, y: 0, z: -10 };
-               draw();
-               break;
-            case "KeyW":
-               
-               console.log("W pressed");
-               camera.z += .1;
-               draw();
-               break;
-           case "KeyS":
-               
-               console.log("S pressed");
-               camera.z -= .1;
-               draw();
-               break;
-        default:
+	case "Space":
+
+    		if(!jumping)
+	       {
+
+        	jumping = true;
+
+        	for(let v of view[0].vertices){
+            	v.y += 2;
+        	}
+
+        	setTimeout(() => {
+
+            	for(let v of view[0].vertices)
+			{
+                	v.y -= 2;
+            		}
+
+        jumping = false;
+
+        }, 500);
+
+        draw();
+    }
+
+    break;
+      default:
           return; 
+i
       
       }
     });
@@ -298,7 +395,7 @@ projectedVertices.push({
     draw();
   }
 
-
+setInterval(update, 16);
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
@@ -308,5 +405,3 @@ projectedVertices.push({
 </body>
 </html>
 <!Doctype html>
-
-
