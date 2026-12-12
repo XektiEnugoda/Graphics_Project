@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+	<head>
+	<title> Documentation for Simple Runner Project </title>
+	</head>
+	<body>
+
+		<h1>Simple Runner</h1>
+		<h2>Project Description</h2>
+		<p>
+        This project is a simple 3D wireframe runner created using
+        JavaScript and the HTML canvas.
+		</p>
+
+		<h2>Design Plans</h2>
+		<p>
+        The goal was to create a runner where a player avoids
+        obstacles while learning 3D rendering concepts.
+		</p>
+
+		<h2>Controls</h2>
+		<ul>
+			<li>Arrow Keys - Move Camera</li>
+			<li>W/S - Move Forward and Backward</li>
+			<li>Space - Jump</li>
+			<li>R - Reset Scene</li>
+		</ul>
+
+		<h2>Screenshots</h2>
+		<img src="screenshot1.png" width="600">
+
+		<h2>Implementation</h2>
+
+		<h3>Vertices and Edges</h3>
+		<p>
+        Objects are represented using vertices connected by edges.
+		</p>
+
+		<h3>Pinhole Camera Projection</h3>
+		<p>
+        Projection is performed using:
+		</p>
+
+    <pre>
+u = x / z
+v = y / z
+    </pre>
+
+    <h3>Object Instancing</h3>
+    <p>
+        The createObject function generates translated copies of
+        existing objects for obstacles and terrain.
+    </p>
+
+    <h2>Future Work</h2>
+    <ul>
+	    <li>Collision detection</li>
+	    <li>Scoring system</li>
+	    <li>Additional obstacle</li>
+	    <li>Filled polygons</li>
+	    <li>Lighting</li>
+    </ul>
+
+    <h2>Source Code</h2>
+    <a href="https://github.com/XektiEnugoda/Graphics_Project.git">GitHub Repository</a>
+
+    <h2>Hosted Application</h2>
+    <a href= "file://wsl.localhost/Ubuntu/home/menug/simple_runner.html">Play the Project</a>
+
+    <h2>Demo Video</h2>
+    <a href="YOUR_VIDEO_LINK">Video Demonstration</a>
+
+	</body>
+</html>
